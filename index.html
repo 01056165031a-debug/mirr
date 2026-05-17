@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Response Practice | 긴급상황 대응 연습</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --card: #161b22;
+    --border: #21262d;
+    --accent: #f85149;
+    --accent2: #3fb950;
+    --accent3: #58a6ff;
+    --warn: #d29922;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --text-dim: #484f58;
+    --red-glow: rgba(248,81,73,0.15);
+    --green-glow: rgba(63,185,80,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(248,81,73,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(248,81,73,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 22px;
+    box-shadow: 0 0 24px var(--red-glow);
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .header-text p {
+    font-size: 12px; color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+  .lang-toggle {
+    margin-left: auto;
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .lang-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .lang-btn.active { background: var(--accent); color: #fff; }
+
+  /* Screens */
+  .screen { display: none; animation: fadeIn 0.35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Section title */
+  .section-title {
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* Scenario cards */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 540px) { .scenario-grid { grid-template-columns: 1fr; } }
+
+  .scenario-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.22s;
+    position: relative;
+    overflow: hidden;
+  }
+  .scenario-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+    transform: scaleX(0);
+    transition: transform 0.22s;
+    transform-origin: left;
+  }
+  .scenario-card:hover { border-color: var(--card-accent, var(--accent)); transform: translateY(-2px); }
+  .scenario-card:hover::before { transform: scaleX(1); }
+
+  .scenario-card .icon { font-size: 28px; margin-bottom: 10px; }
+  .scenario-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .scenario-card p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .scenario-card .en { font-size: 11px; color: var(--text-dim); margin-top: 4px; font-style: italic; }
+
+  /* CTA button */
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+    box-shadow: 0 0 30px rgba(248,81,73,0.2);
+    letter-spacing: -0.2px;
+  }
+  .btn-primary:hover { background: #ff6b6b; transform: translateY(-1px); box-shadow: 0 0 40px rgba(248,81,73,0.35); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .btn-secondary:hover { border-color: var(--text-muted); }
+
+  /* Detail screen */
+  .detail-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px;
+  }
+  .back-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    cursor: pointer; color: var(--text); font-size: 14px;
+    transition: all 0.2s; flex-shrink: 0;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .back-btn:hover { border-color: var(--text-muted); }
+
+  .situation-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .situation-box .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .situation-box p { font-size: 15px; line-height: 1.7; }
+  .situation-box .en-text { font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+
+  .example-section { margin-bottom: 20px; }
+  .example-section h4 { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+  .dialogue-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 8px;
+  }
+  .dialogue-role { font-size: 11px; color: var(--text-dim); font-family: 'Space Mono', monospace; margin-bottom: 4px; }
+  .dialogue-text { font-size: 14px; line-height: 1.6; }
+  .dialogue-en { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .correct-badge { color: var(--accent2); }
+  .wrong-badge { color: var(--accent); }
+
+  .tip-box {
+    background: rgba(88,166,255,0.07);
+    border: 1px solid rgba(88,166,255,0.2);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 20px;
+  }
+  .tip-box .label { font-size: 11px; color: var(--accent3); font-family: 'Space Mono', monospace; margin-bottom: 6px; }
+  .tip-box p { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* Practice screen */
+  .practice-scenario {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 14px; padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 30px var(--red-glow);
+  }
+  .practice-scenario .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 700; font-family: 'Space Mono', monospace;
+    padding: 4px 10px; border-radius: 20px; margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .practice-scenario .situation { font-size: 16px; font-weight: 600; line-height: 1.6; margin-bottom: 6px; }
+  .practice-scenario .situation-en { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  .input-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .input-area:focus-within { border-color: var(--accent3); }
+  .input-area label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 8px; }
+  .input-area textarea {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 14px; line-height: 1.6;
+    resize: none; font-family: 'Noto Sans KR', sans-serif;
+    min-height: 90px;
+  }
+  .input-area textarea::placeholder { color: var(--text-dim); }
+
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn-primary { flex: 1; }
+
+  /* Feedback box */
+  .feedback-box {
+    border-radius: 12px; padding: 20px; margin-bottom: 16px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct {
+    background: rgba(63,185,80,0.08);
+    border: 1px solid rgba(63,185,80,0.3);
+  }
+  .feedback-box.incorrect {
+    background: rgba(248,81,73,0.08);
+    border: 1px solid rgba(248,81,73,0.3);
+  }
+  .feedback-box .fb-header {
+    font-size: 16px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .feedback-box.correct .fb-header { color: var(--accent2); }
+  .feedback-box.incorrect .fb-header { color: var(--accent); }
+  .feedback-box .fb-body { font-size: 14px; line-height: 1.7; color: var(--text); }
+  .feedback-box .fb-example {
+    margin-top: 12px; padding: 12px;
+    background: var(--card); border-radius: 8px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .feedback-box .fb-example .ex-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+
+  /* Loading spinner */
+  .loading {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px; color: var(--text-muted); font-size: 14px;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Expression table */
+  .expr-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .expr-table th { font-size: 12px; color: var(--text-muted); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .expr-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .expr-table tr:last-child td { border-bottom: none; }
+  .expr-table .ko { font-weight: 600; }
+  .expr-table .en { color: var(--text-muted); font-style: italic; }
+
+  .nav-tabs {
+    display: flex; gap: 0;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px; margin-bottom: 24px;
+  }
+  .nav-tab {
+    flex: 1; padding: 9px; text-align: center;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border-radius: 7px; transition: all 0.2s;
+    border: none; background: transparent; color: var(--text-muted);
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .nav-tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+
+  .hidden { display: none !important; }
+  
+  /* Progress bar */
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .progress-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s; }
+  .progress-label { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">🚨</div>
+    <div class="header-text">
+      <h1>Emergency Response Practice</h1>
+      <p>긴급상황 대응 시나리오 연습</p>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('ko')">한국어</button>
+      <button class="lang-btn" onclick="setLang('en')">English</button>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('learn')">📖 <span data-ko="시나리오 학습" data-en="Learn Scenarios"></span></button>
+    <button class="nav-tab" onclick="showTab('practice')">✍️ <span data-ko="직접 연습" data-en="Practice"></span></button>
+    <button class="nav-tab" onclick="showTab('phrases')">💬 <span data-ko="표현 사전" data-en="Phrases"></span></button>
+  </div>
+
+  <!-- SCREEN: LEARN -->
+  <div class="screen active" id="screen-learn">
+    <div class="section-title" data-ko="위기 상황 선택" data-en="SELECT A SCENARIO"></div>
+    <div class="scenario-grid" id="scenario-grid"></div>
+    <button class="btn-primary" onclick="showTab('practice')">
+      ✍️ <span data-ko="직접 연습해보기" data-en="Start Practicing"></span>
+    </button>
+  </div>
+
+  <!-- SCREEN: DETAIL -->
+  <div class="screen" id="screen-detail">
+    <div class="detail-header">
+      <button class="back-btn" onclick="goBack()">← <span data-ko="뒤로" data-en="Back"></span></button>
+      <h2 id="detail-title" style="font-size:17px;font-weight:700;"></h2>
+    </div>
+    <div id="detail-content"></div>
+    <button class="btn-primary" onclick="showTab('practice')">
+      ✍️ <span data-ko="이 상황 직접 연습하기" data-en="Practice This Scenario"></span>
+    </button>
+  </div>
+
+  <!-- SCREEN: PRACTICE -->
+  <div class="screen" id="screen-practice">
+    <div class="section-title" data-ko="랜덤 상황 연습" data-en="RANDOM SCENARIO PRACTICE"></div>
+    <div id="practice-area"></div>
+  </div>
+
+  <!-- SCREEN: PHRASES -->
+  <div class="screen" id="screen-phrases">
+    <div class="section-title" data-ko="긴급 표현 사전" data-en="EMERGENCY PHRASES"></div>
+    <div id="phrases-content"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const SCENARIOS = [
+  {
+    id: 'voice-phishing',
+    icon: '📞',
+    color: '#f85149',
+    titleKo: '보이스피싱',
+    titleEn: 'Voice Phishing',
+    descKo: '사기 전화 대응 방법',
+    descEn: 'How to handle scam calls',
+    situationKo: '낯선 번호로 전화가 옵니다. 상대방이 "저는 검찰 수사관입니다. 귀하의 계좌가 범죄에 연루되어 있습니다. 즉시 계좌번호와 비밀번호를 알려주세요"라고 말합니다.',
+    situationEn: 'You receive a call from an unknown number. The caller says: "I am a prosecutor\'s investigator. Your account is involved in a crime. Please provide your account number and password immediately."',
+    dialogues: [
+      { role: '📞 사기범', roleEn: '📞 Scammer', text: '"귀하의 계좌가 대포통장으로 사용되었습니다. 지금 바로 계좌번호 알려주세요."', textEn: '"Your account has been used as a fraud account. Tell me your account number right now."' },
+      { role: '✅ 올바른 대응', roleEn: '✅ Correct Response', text: '"저는 그런 정보를 전화로 드릴 수 없습니다. 직접 경찰서나 검찰청에 방문하겠습니다." → 전화를 끊고 112에 신고하세요.', textEn: '"I cannot provide such information over the phone. I will visit the police station or prosecutor\'s office in person." → Hang up and call 112.' },
+    ],
+    wrongKo: '❌ 절대 하면 안 되는 것: 계좌번호, 비밀번호, 개인정보를 전화로 알려주는 것. 돈을 이체하거나 ATM으로 출금하는 것.',
+    wrongEn: '❌ Never do this: Providing account numbers, passwords, or personal information over the phone. Transferring money or making ATM withdrawals.',
+    tipKo: '💡 검찰·경찰·금융기관은 전화로 절대 계좌정보나 비밀번호를 요구하지 않습니다. 의심스러우면 112(경찰) 또는 1332(금융감독원)로 신고하세요.',
+    tipEn: '💡 Prosecutors, police, and financial institutions NEVER ask for account info or passwords over the phone. If suspicious, call 112 (police) or 1332 (Financial Supervisory Service).',
+  },
+  {
+    id: 'injury',
+    icon: '🏥',
+    color: '#3fb950',
+    titleKo: '부상·응급상황',
+    titleEn: 'Injury / Emergency',
+    descKo: '부상 시 도움 요청하기',
+    descEn: 'Requesting help when injured',
+    situationKo: '계단에서 넘어져 발목을 크게 다쳤습니다. 혼자 일어나기 어렵고, 근처에 한국인이 있습니다.',
+    situationEn: 'You fell down the stairs and seriously hurt your ankle. You cannot get up alone, and there are Koreans nearby.',
+    dialogues: [
+      { role: '🗣️ 요청', roleEn: '🗣️ Request', text: '"저 다쳤어요! 도와주세요! 119 불러주세요!"', textEn: '"I\'m hurt! Please help me! Please call 119!"' },
+      { role: '✅ 추가 표현', roleEn: '✅ Additional Phrases', text: '"발목이 너무 아파요." / "혼자 못 일어나겠어요." / "구급차 필요해요."', textEn: '"My ankle hurts a lot." / "I can\'t get up by myself." / "I need an ambulance."' },
+    ],
+    wrongKo: '❌ 하지 말아야 할 것: 혼자 억지로 일어나려다 더 다치는 것. 도움 요청 없이 그냥 기다리는 것.',
+    wrongEn: '❌ Don\'t do this: Trying to stand up forcefully alone (may worsen injury). Waiting without asking for help.',
+    tipKo: '💡 119는 구급대입니다. 부상·화재·응급 시 사용하세요. 외국어 통역 서비스도 제공합니다. "영어로 해주세요"라고 말하면 영어 통역 연결이 가능합니다.',
+    tipEn: '💡 119 is the ambulance/fire service. Use it for injuries, fires, or emergencies. They provide foreign language interpretation — just say "Please connect me to an English interpreter."',
+  },
+  {
+    id: 'theft',
+    icon: '👜',
+    color: '#58a6ff',
+    titleKo: '분실·도난',
+    titleEn: 'Lost / Stolen Items',
+    descKo: '지갑·폰 분실 시 대응',
+    descEn: 'When wallet or phone is lost or stolen',
+    situationKo: '지하철에서 내린 후 가방 안의 지갑이 없어진 것을 발견했습니다. 누군가 소매치기한 것 같습니다.',
+    situationEn: 'After getting off the subway, you find your wallet is missing from your bag. It seems someone pickpocketed you.',
+    dialogues: [
+      { role: '🗣️ 신고', roleEn: '🗣️ Reporting', text: '"저 지갑 도난당했어요. 경찰에 신고하고 싶어요."', textEn: '"My wallet was stolen. I want to report it to the police."' },
+      { role: '✅ 경찰서에서', roleEn: '✅ At the Police Station', text: '"지하철 안에서 도난당했습니다." / "외국인 등록증도 없어졌어요." / "범죄 신고서 작성하고 싶어요."', textEn: '"It was stolen on the subway." / "My alien registration card is also gone." / "I want to file a crime report."' },
+    ],
+    wrongKo: '❌ 하지 말아야 할 것: 분실 사실을 신고하지 않는 것. 외국인 등록증 분실 시 출입국관리사무소 신고를 안 하는 것.',
+    wrongEn: '❌ Don\'t do this: Not reporting the theft. Not reporting to the immigration office if your alien registration card is lost.',
+    tipKo: '💡 112에 전화하거나 가까운 경찰서를 방문하세요. 외국인 등록증 분실 시 14일 이내에 출입국관리사무소에 재발급 신청해야 합니다.',
+    tipEn: '💡 Call 112 or visit the nearest police station. If your alien registration card is lost, you must apply for reissuance at the immigration office within 14 days.',
+  },
+  {
+    id: 'fraud',
+    icon: '🏠',
+    color: '#d29922',
+    titleKo: '전세사기 의심',
+    titleEn: 'Rental Fraud',
+    descKo: '부동산 사기 대응 방법',
+    descEn: 'How to handle real estate fraud',
+    situationKo: '계약한 원룸의 집주인이 갑자기 연락이 안 되고, 다른 사람이 집에 들어오려 합니다. 보증금을 돌려받지 못할 것 같은 상황입니다.',
+    situationEn: 'The landlord of your studio apartment has suddenly become unreachable, and someone else is trying to enter the house. It seems you may not get your deposit back.',
+    dialogues: [
+      { role: '🗣️ 도움 요청', roleEn: '🗣️ Seeking Help', text: '"제가 전세 사기를 당한 것 같아요. 어떻게 해야 하나요?"', textEn: '"I think I\'ve been scammed on my rental. What should I do?"' },
+      { role: '✅ 신고 방법', roleEn: '✅ How to Report', text: '"경찰서에 사기죄로 신고하고 싶어요." / "법률구조공단에 연락하고 싶어요."', textEn: '"I want to report fraud to the police." / "I want to contact the Korea Legal Aid Corporation."' },
+    ],
+    wrongKo: '❌ 하지 말아야 할 것: 집주인의 요구대로 계약서 없이 돈을 더 내는 것. 법적 조치 없이 혼자 해결하려는 것.',
+    wrongEn: '❌ Don\'t do this: Paying more money without a contract as the landlord demands. Trying to resolve it alone without legal action.',
+    tipKo: '💡 전세 사기 피해 시 대한법률구조공단(☎132)이나 주택도시보증공사(☎1566-9009)에 문의하세요. 외국어 상담도 가능합니다.',
+    tipEn: '💡 For rental fraud, contact the Korea Legal Aid Corporation (☎132) or Korea Housing Finance Corporation (☎1566-9009). Foreign language counseling is available.',
+  },
+];
+
+const PHRASES = [
+  { ko: '도와주세요!', en: 'Please help me!' },
+  { ko: '119 불러주세요', en: 'Please call 119' },
+  { ko: '112에 신고해주세요', en: 'Please call 112 (police)' },
+  { ko: '저 다쳤어요', en: 'I\'m hurt' },
+  { ko: '구급차 불러주세요', en: 'Please call an ambulance' },
+  { ko: '도둑이에요!', en: 'Thief!' },
+  { ko: '가방을 잃어버렸어요', en: 'I lost my bag' },
+  { ko: '전화 좀 빌려주세요', en: 'Can I borrow your phone?' },
+  { ko: '저는 외국인이에요', en: 'I am a foreigner' },
+  { ko: '영어 할 수 있어요?', en: 'Can you speak English?' },
+  { ko: '경찰서가 어디에요?', en: 'Where is the police station?' },
+  { ko: '병원이 어디에요?', en: 'Where is the hospital?' },
+  { ko: '사기당한 것 같아요', en: 'I think I\'ve been scammed' },
+  { ko: '개인정보를 드릴 수 없어요', en: 'I cannot give you my personal information' },
+  { ko: '이거 사기 전화 같아요', en: 'This seems like a scam call' },
+];
+
+// ===== STATE =====
+let currentLang = 'ko';
+let currentTab = 'learn';
+let practiceIndex = null;
+let practiceScenarios = [...SCENARIOS];
+let practiceUsed = new Set();
+
+// ===== LANG =====
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === (lang === 'ko' ? '한국어' : 'English')));
+  // Update all data-ko/en spans
+  document.querySelectorAll('[data-ko]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + lang) || el.getAttribute('data-ko');
+  });
+  // Re-render current screen content if needed
+  renderCurrentTab();
+}
+
+function t(ko, en) { return currentLang === 'ko' ? ko : en; }
+
+// ===== TABS =====
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach((b, i) => {
+    const tabs = ['learn','practice','phrases'];
+    b.classList.toggle('active', tabs[i] === tab);
+  });
+  document.getElementById('screen-' + tab).classList.add('active');
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  if (currentTab === 'learn') renderLearn();
+  else if (currentTab === 'practice') renderPractice();
+  else if (currentTab === 'phrases') renderPhrases();
+}
+
+function goBack() {
+  document.getElementById('screen-detail').classList.remove('active');
+  showTab('learn');
+}
+
+// ===== LEARN =====
+function renderLearn() {
+  const grid = document.getElementById('scenario-grid');
+  grid.innerHTML = SCENARIOS.map(s => `
+    <div class="scenario-card" style="--card-accent:${s.color}" onclick="showDetail('${s.id}')">
+      <div class="icon">${s.icon}</div>
+      <h3>${currentLang === 'ko' ? s.titleKo : s.titleEn}</h3>
+      <p>${currentLang === 'ko' ? s.descKo : s.descEn}</p>
+      <div class="en">${currentLang === 'ko' ? s.titleEn : s.titleKo}</div>
+    </div>
+  `).join('');
+  // Update nav spans
+  document.querySelectorAll('[data-ko]').forEach(el => {
+    el.textContent = el.getAttribute('data-' + currentLang) || el.getAttribute('data-ko');
+  });
+}
+
+function showDetail(id) {
+  const s = SCENARIOS.find(x => x.id === id);
+  if (!s) return;
+  document.querySelectorAll('.screen').forEach(sc => sc.classList.remove('active'));
+  document.getElementById('screen-detail').classList.add('active');
+  document.getElementById('detail-title').textContent = `${s.icon} ${currentLang === 'ko' ? s.titleKo : s.titleEn}`;
+  document.getElementById('detail-content').innerHTML = `
+    <div class="situation-box">
+      <div class="label">${t('📍 상황', '📍 SITUATION')}</div>
+      <p>${currentLang === 'ko' ? s.situationKo : s.situationEn}</p>
+      <div class="en-text">${currentLang === 'en' ? s.situationKo : s.situationEn}</div>
+    </div>
+    <div class="example-section">
+      <h4>💬 ${t('대화 예시 & 올바른 대응', 'Dialogue & Correct Response')}</h4>
+      ${s.dialogues.map(d => `
+        <div class="dialogue-box">
+          <div class="dialogue-role">${currentLang === 'ko' ? d.role : d.roleEn}</div>
+          <div class="dialogue-text">${currentLang === 'ko' ? d.text : d.textEn}</div>
+          <div class="dialogue-en" style="display:${currentLang==='ko'?'block':'none'}">${d.textEn}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="dialogue-box" style="border-left:3px solid var(--accent);margin-bottom:14px;">
+      <div class="dialogue-role wrong-badge">⚠️ ${t('위험한 행동', 'DANGEROUS ACTION')}</div>
+      <div class="dialogue-text" style="color:var(--text)">${currentLang === 'ko' ? s.wrongKo : s.wrongEn}</div>
+    </div>
+    <div class="tip-box">
+      <div class="label">💡 TIP</div>
+      <p>${currentLang === 'ko' ? s.tipKo : s.tipEn}</p>
+    </div>
+  `;
+}
+
+// ===== PRACTICE =====
+let practiceState = { scenario: null, answered: false, score: 0, total: 0 };
+
+function renderPractice() {
+  if (!practiceState.scenario) {
+    pickNewScenario();
+  } else {
+    renderPracticeUI();
+  }
+}
+
+function pickNewScenario() {
+  practiceUsed = practiceUsed.size >= SCENARIOS.length ? new Set() : practiceUsed;
+  const available = SCENARIOS.filter(s => !practiceUsed.has(s.id));
+  const s = available[Math.floor(Math.random() * available.length)];
+  practiceUsed.add(s.id);
+  practiceState.scenario = s;
+  practiceState.answered = false;
+  practiceState.total++;
+  renderPracticeUI();
+}
+
+function renderPracticeUI() {
+  const s = practiceState.scenario;
+  const area = document.getElementById('practice-area');
+  area.innerHTML = `
+    <div class="progress-row">
+      <div class="progress-bar"><div class="progress-fill" style="width:${(practiceUsed.size/SCENARIOS.length)*100}%"></div></div>
+      <div class="progress-label">${practiceUsed.size}/${SCENARIOS.length}</div>
+    </div>
+    <div class="practice-scenario">
+      <div class="badge">🚨 ${t('긴급 상황', 'EMERGENCY SCENARIO')}</div>
+      <div class="situation">${currentLang === 'ko' ? s.situationKo : s.situationEn}</div>
+      <div class="situation-en" style="color:var(--text-muted);font-size:13px;margin-top:6px;line-height:1.5">${currentLang === 'en' ? s.situationKo : s.situationEn}</div>
+    </div>
+    ${!practiceState.answered ? `
+      <div class="input-area">
+        <label>${t('한국어로 답변을 작성하세요 (Korean response)', 'Write your response in Korean')}</label>
+        <textarea id="user-answer" placeholder="${t('이 상황에서 어떻게 말하거나 행동하시겠어요?', 'How would you respond in this situation?')}"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="skipScenario()">⏭ ${t('다음', 'Skip')}</button>
+        <button class="btn-primary" onclick="submitAnswer()">✓ ${t('제출하기', 'Submit')}</button>
+      </div>
+    ` : `
+      <div id="feedback-area"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn-primary" onclick="nextScenario()">▶ ${t('다음 상황 연습', 'Next Scenario')}</button>
+      </div>
+    `}
+    <div id="loading-area"></div>
+  `;
+}
+
+async function submitAnswer() {
+  const answer = document.getElementById('user-answer')?.value?.trim();
+  if (!answer) { alert(t('답변을 입력해주세요.', 'Please enter a response.')); return; }
+
+  const s = practiceState.scenario;
+  document.querySelector('.btn-primary').disabled = true;
+  document.getElementById('loading-area').innerHTML = `<div class="loading"><div class="spinner"></div>${t('AI가 답변을 분석 중입니다...', 'AI is analyzing your response...')}</div>`;
+
+  const prompt = `
+You are an emergency Korean language coach for international students in Korea.
+
+Scenario (situation): ${s.situationKo}
+User's response: ${answer}
+
+Correct response example: ${s.dialogues.map(d=>d.text).join(' / ')}
+Dangerous response: ${s.wrongKo}
+
+Evaluate whether the user's response is appropriate for this emergency situation.
+Respond in ${currentLang === 'ko' ? 'Korean' : 'English'} with this JSON format only:
+{
+  "isCorrect": true/false,
+  "feedback": "2-3 sentence feedback explaining why the response is good or what was missing",
+  "betterExample": "A better Korean response example if incorrect, or reinforce the good response"
+}
+Only output valid JSON, no extra text.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    practiceState.answered = true;
+    if (parsed.isCorrect) practiceState.score++;
+
+    document.getElementById('loading-area').innerHTML = '';
+    renderPracticeUI();
+
+    setTimeout(() => {
+      const fa = document.getElementById('feedback-area');
+      if (fa) fa.innerHTML = `
+        <div class="feedback-box ${parsed.isCorrect ? 'correct' : 'incorrect'}">
+          <div class="fb-header">${parsed.isCorrect ? '✅ ' + t('잘 하셨어요!', 'Great job!') : '❌ ' + t('다시 연습해보세요', 'Let\'s practice more')}</div>
+          <div class="fb-body">${parsed.feedback}</div>
+          <div class="fb-example">
+            <div class="ex-label">${t('📝 더 나은 표현:', '📝 Better expression:')}</div>
+            ${parsed.betterExample}
+          </div>
+        </div>
+      `;
+    }, 50);
+  } catch(e) {
+    document.getElementById('loading-area').innerHTML = '';
+    alert(t('분석 중 오류가 발생했습니다. 다시 시도해주세요.', 'An error occurred. Please try again.'));
+  }
+}
+
+function nextScenario() {
+  practiceState.answered = false;
+  practiceState.scenario = null;
+  pickNewScenario();
+}
+
+function skipScenario() {
+  practiceState.answered = false;
+  practiceState.scenario = null;
+  pickNewScenario();
+}
+
+// ===== PHRASES =====
+function renderPhrases() {
+  const cats = [
+    { label: t('📞 전화 신고', '📞 Calling for Help'), phrases: PHRASES.slice(0,4) },
+    { label: t('🏥 부상·응급', '🏥 Injury / Emergency'), phrases: PHRASES.slice(4,8) },
+    { label: t('🗣️ 소통·안내', '🗣️ Communication'), phrases: PHRASES.slice(8,12) },
+    { label: t('⚠️ 사기 대응', '⚠️ Scam Response'), phrases: PHRASES.slice(12) },
+  ];
+  document.getElementById('phrases-content').innerHTML = cats.map(cat => `
+    <div style="margin-bottom:22px">
+      <div class="section-title" style="margin-bottom:10px">${cat.label}</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+        <table class="expr-table">
+          <thead><tr>
+            <th>🇰🇷 한국어</th>
+            <th>🇬🇧 English</th>
+          </tr></thead>
+          <tbody>${cat.phrases.map(p => `
+            <tr>
+              <td class="ko">${p.ko}</td>
+              <td class="en">${p.en}</td>
+            </tr>
+          `).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== INIT =====
+renderLearn();
+renderPhrases();
+</script>
+</body>
+</html>
